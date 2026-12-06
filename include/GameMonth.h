@@ -2,5 +2,5 @@
 
 namespace GameMonth
 {
-    void Install();
+    void Install(bool a_month, bool a_hour);
 }

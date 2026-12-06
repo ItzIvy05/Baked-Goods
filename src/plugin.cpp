@@ -45,6 +45,7 @@ namespace {
     REX::INI::Bool<> warpToLocationFix{"Crash Fixes", "bWarpToLocationFix", true};
     REX::INI::Bool<> trapListenerFix{"Crash Fixes", "bTrapListenerFix", true};
     REX::INI::Bool<> gameMonthFix{"Crash Fixes", "bGameMonthFix", true};
+    REX::INI::Bool<> gameHourFix{"Crash Fixes", "bGameHourFix", true};
 
     struct StealthFixesClash {
         const REX::INI::Bool<>& ours;
@@ -207,8 +208,8 @@ namespace {
             if (trapListenerFix.GetValue()) {
                 TrapListener::Install();
             }
-            if (gameMonthFix.GetValue()) {
-                GameMonth::Install();
+            if (gameMonthFix.GetValue() || gameHourFix.GetValue()) {
+                GameMonth::Install(gameMonthFix.GetValue(), gameHourFix.GetValue());
             }
         }
         if (a_message->type == SKSE::MessagingInterface::kDataLoaded) {
