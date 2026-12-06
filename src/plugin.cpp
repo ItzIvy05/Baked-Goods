@@ -5,6 +5,7 @@
 #include "Aurora.h"
 #include "DetectionDistance.h"
 #include "FollowerLockpick.h"
+#include "GameMonth.h"
 #include "KeyboardData.h"
 #include "LingeringSubtitle.h"
 #include "MurderReport.h"
@@ -43,6 +44,7 @@ namespace {
     REX::INI::Bool<> actorValueCacheFix{"Crash Fixes", "bActorValueCacheFix", true};
     REX::INI::Bool<> warpToLocationFix{"Crash Fixes", "bWarpToLocationFix", true};
     REX::INI::Bool<> trapListenerFix{"Crash Fixes", "bTrapListenerFix", true};
+    REX::INI::Bool<> gameMonthFix{"Crash Fixes", "bGameMonthFix", true};
 
     struct StealthFixesClash {
         const REX::INI::Bool<>& ours;
@@ -205,6 +207,9 @@ namespace {
             if (trapListenerFix.GetValue()) {
                 TrapListener::Install();
             }
+            if (gameMonthFix.GetValue()) {
+                GameMonth::Install();
+            }
         }
         if (a_message->type == SKSE::MessagingInterface::kDataLoaded) {
             if (arrowImpactFix.GetValue()) {
@@ -215,7 +220,7 @@ namespace {
 }
 
 SKSEPluginLoad(const SKSE::LoadInterface* skse) {
-    SKSE::Init(skse, {.trampoline = true, .trampolineSize = 266});
+    SKSE::Init(skse, {.trampoline = true, .trampolineSize = 280});
     SKSE::GetMessagingInterface()->RegisterListener(OnMessage);
     return true;
 }
