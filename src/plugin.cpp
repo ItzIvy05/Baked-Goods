@@ -8,6 +8,7 @@
 #include "GameMonth.h"
 #include "KeyboardData.h"
 #include "LingeringSubtitle.h"
+#include "MoveRefUnload.h"
 #include "MurderReport.h"
 #include "Music.h"
 #include "QueuedCell.h"
@@ -46,6 +47,7 @@ namespace {
     REX::INI::Bool<> trapListenerFix{"Crash Fixes", "bTrapListenerFix", true};
     REX::INI::Bool<> gameMonthFix{"Crash Fixes", "bGameMonthFix", true};
     REX::INI::Bool<> gameHourFix{"Crash Fixes", "bGameHourFix", true};
+    REX::INI::Bool<> moveRefUnloadFix{"Crash Fixes", "bMoveRefUnloadFix", true};
 
     struct StealthFixesClash {
         const REX::INI::Bool<>& ours;
@@ -211,6 +213,9 @@ namespace {
             if (gameMonthFix.GetValue() || gameHourFix.GetValue()) {
                 GameMonth::Install(gameMonthFix.GetValue(), gameHourFix.GetValue());
             }
+            if (moveRefUnloadFix.GetValue()) {
+                MoveRefUnload::Install();
+            }
         }
         if (a_message->type == SKSE::MessagingInterface::kDataLoaded) {
             if (arrowImpactFix.GetValue()) {
@@ -221,7 +226,7 @@ namespace {
 }
 
 SKSEPluginLoad(const SKSE::LoadInterface* skse) {
-    SKSE::Init(skse, {.trampoline = true, .trampolineSize = 280});
+    SKSE::Init(skse, {.trampoline = true, .trampolineSize = 294});
     SKSE::GetMessagingInterface()->RegisterListener(OnMessage);
     return true;
 }
