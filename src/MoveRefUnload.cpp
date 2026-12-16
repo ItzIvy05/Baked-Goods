@@ -44,6 +44,12 @@ namespace {
 namespace MoveRefUnload {
     void Install() {
         REL::Relocation<std::uintptr_t> target{RELOCATION_ID(19372, 19799), REL::VariantOffset(0x1E6, 0x1D8, 0x0)};  // MoveRefToNewSpace, unload 3D
+        REL::Relocation<std::uintptr_t> addRef{RELOCATION_ID(19000, 19411), REL::VariantOffset(0x6FB, 0x5B2, 0x0)}; // TESObjectCELL::AddReference, unload 3D
         Unload3D::func = target.write_call<5>(Unload3D::thunk);
+        if (REL::Module::IsAE()) {
+            addRef.write_call<6>(Unload3D::thunk);
+        } else {
+            addRef.write_call<5>(Unload3D::thunk);
+        }
     }
 }

@@ -226,7 +226,7 @@ namespace {
 }
 
 SKSEPluginLoad(const SKSE::LoadInterface* skse) {
-    SKSE::Init(skse, {.trampoline = true, .trampolineSize = 294});
+    SKSE::Init(skse, {.trampoline = true, .trampolineSize = 302});
     SKSE::GetMessagingInterface()->RegisterListener(OnMessage);
     return true;
 }
