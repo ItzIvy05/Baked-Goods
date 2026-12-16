@@ -1,20 +1,44 @@
 #include "MoveRefUnload.h"
 
-namespace {
-    using QueueUnload3D_t = void(RE::TaskQueueInterface*, RE::TESObjectREFR*);
-    REL::Relocation<QueueUnload3D_t> QueueUnload3D{RELOCATION_ID(35968, 36943)};  // task 0x18, unload 3D
+#include <functional>
+#include <mutex>
+#include <unordered_set>
 
-    // a loader thread unloading the ref waits on its own queued load, hand it to the main thread
+namespace {
+    std::mutex pendingLock;
+    std::unordered_set<std::uint32_t> pending;
+
+    void RunUnload(RE::ObjectRefHandle a_handle);
+
+    // a loader thread unloading the ref waits on its own queued load, hand it to the main thread once per ref
     struct Unload3D {
         static void thunk(RE::TESObjectREFR* a_ref, RE::NiAVObject* a_3D, bool a_queue) {
             if (RE::Main::GetSingleton()->GetMainRuntimeData().threadID != REX::W32::GetCurrentThreadId()) {
-                QueueUnload3D(RE::TaskQueueInterface::GetSingleton(), a_ref);
+                const auto handle = a_ref->CreateRefHandle();
+                {
+                    std::scoped_lock lock(pendingLock);
+                    if (!pending.insert(handle.native_handle()).second) {
+                        return;
+                    }
+                }
+                SKSE::GetTaskInterface()->AddTask(std::bind(RunUnload, handle));
                 return;
             }
             func(a_ref, a_3D, a_queue);
         }
         static inline REL::Relocation<decltype(thunk)> func;
     };
+
+    // handle holds no ref, the engine queue's task did and wrapped refCount
+    void RunUnload(RE::ObjectRefHandle a_handle) {
+        {
+            std::scoped_lock lock(pendingLock);
+            pending.erase(a_handle.native_handle());
+        }
+        if (const auto ref = a_handle.get()) {
+            Unload3D::func(ref.get(), nullptr, false);
+        }
+    }
 }
 
 namespace MoveRefUnload {
