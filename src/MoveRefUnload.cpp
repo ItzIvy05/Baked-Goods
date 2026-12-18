@@ -8,6 +8,9 @@ namespace {
     std::mutex pendingLock;
     std::unordered_set<std::uint32_t> pending;
 
+    using IsCellLoaded_t = bool(RE::TES*, RE::TESObjectCELL*, bool);
+    REL::Relocation<IsCellLoaded_t> IsCellLoaded{RELOCATION_ID(13163, 13308)};  // TES::IsCellLoaded
+
     void RunUnload(RE::ObjectRefHandle a_handle);
 
     // a loader thread unloading the ref waits on its own queued load, hand it to the main thread once per ref
@@ -30,13 +33,16 @@ namespace {
     };
 
     // handle holds no ref, the engine queue's task did and wrapped refCount
+    // cell may have loaded since
     void RunUnload(RE::ObjectRefHandle a_handle) {
         {
             std::scoped_lock lock(pendingLock);
             pending.erase(a_handle.native_handle());
         }
         if (const auto ref = a_handle.get()) {
-            Unload3D::func(ref.get(), nullptr, false);
+            if (!IsCellLoaded(RE::TES::GetSingleton(), ref->GetParentCell(), false)) {
+                Unload3D::func(ref.get(), nullptr, false);
+            }
         }
     }
 }
