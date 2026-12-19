@@ -50,12 +50,15 @@ namespace ArrowImpacts
     {
         const auto dataHandler = RE::TESDataHandler::GetSingleton();
         const auto arrowDirt = dataHandler->LookupForm<RE::BGSImpactData>(0x193B1, "Skyrim.esm");     // WPNArrowVsDirtImpact
-        const auto boltStick = dataHandler->LookupForm<RE::BGSImpactData>(0x00D216, "Dawnguard.esm");  // WPNBoltVsStickImpact
         Remap(dataHandler->LookupForm<RE::BGSImpactDataSet>(0x193B9, "Skyrim.esm"), arrowDirt, Clone(arrowDirt, RE::SOUND_LEVEL::kNormal), gravel);     // WPNzArrowImpactSet
-        Remap(dataHandler->LookupForm<RE::BGSImpactDataSet>(0x00A311, "Dawnguard.esm"), boltStick, Clone(boltStick, RE::SOUND_LEVEL::kSilent), soft);  // WPNzBoltImpactSet
         arrowDirt->data.soundLevel = RE::SOUND_LEVEL::kSilent;
         dataHandler->LookupForm<RE::BGSImpactData>(0x193B3, "Skyrim.esm")->data.soundLevel = RE::SOUND_LEVEL::kLoud;     // WPNArrowBounceImpact
         dataHandler->LookupForm<RE::BGSImpactData>(0x4BB54, "Skyrim.esm")->data.soundLevel = RE::SOUND_LEVEL::kLoud;     // WPNArrowVsMetalImpact
-        dataHandler->LookupForm<RE::BGSImpactData>(0x00D218, "Dawnguard.esm")->data.soundLevel = RE::SOUND_LEVEL::kLoud;  // WPNBoltVsBounceImpact
+        const auto boltSet = dataHandler->LookupForm<RE::BGSImpactDataSet>(0x00A311, "Dawnguard.esm");  // WPNzBoltImpactSet
+        if (boltSet) {
+            const auto boltStick = dataHandler->LookupForm<RE::BGSImpactData>(0x00D216, "Dawnguard.esm");  // WPNBoltVsStickImpact
+            Remap(boltSet, boltStick, Clone(boltStick, RE::SOUND_LEVEL::kSilent), soft);
+            dataHandler->LookupForm<RE::BGSImpactData>(0x00D218, "Dawnguard.esm")->data.soundLevel = RE::SOUND_LEVEL::kLoud;  // WPNBoltVsBounceImpact
+        }
     }
 }
